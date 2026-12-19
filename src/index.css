@@ -1,0 +1,114 @@
+@import 'tailwindcss';
+
+:root {
+  --ink: #1c1915;
+  --body: #4b463f;
+  --muted: #6f685f;
+  --paper: #f4f1ea;
+  --panel: #fffcf7;
+  --line: #e3ddd2;
+  --code: #f7f4ee;
+  --accent: #0f6e64;
+  --accent-fg: #f4fffc;
+  --accent-soft: rgb(15 110 100 / 0.1);
+  --group: rgb(15 110 100 / 0.2);
+  --danger: #9f2d2d;
+  --danger-soft: rgb(159 45 45 / 0.1);
+  --ok: #1f6b3a;
+  --ok-soft: rgb(31 107 58 / 0.1);
+  --promo: #f4c14d;
+  --promo-ink: #3a2a05;
+  color-scheme: light;
+}
+
+:root[data-theme='dark'] {
+  --ink: #f6f1e8;
+  --body: #c8c2b8;
+  --muted: #9c958b;
+  --paper: #141311;
+  --panel: #1c1b18;
+  --line: #322f2a;
+  --code: #12110f;
+  --accent: #3dbeae;
+  --accent-fg: #06221e;
+  --accent-soft: rgb(61 190 174 / 0.14);
+  --group: rgb(20 78 72 / 0.92);
+  --danger: #f0a0a0;
+  --danger-soft: rgb(240 160 160 / 0.12);
+  --ok: #8ed0a4;
+  --ok-soft: rgb(142 208 164 / 0.12);
+  --promo: #ffd56a;
+  --promo-ink: #2a1d04;
+  color-scheme: dark;
+}
+
+@theme inline {
+  --font-sans: system-ui, 'Segoe UI', Roboto, sans-serif;
+  --font-mono: ui-monospace, 'Cascadia Code', Consolas, monospace;
+  --color-ink: var(--ink);
+  --color-body: var(--body);
+  --color-muted: var(--muted);
+  --color-paper: var(--paper);
+  --color-panel: var(--panel);
+  --color-line: var(--line);
+  --color-code: var(--code);
+  --color-accent: var(--accent);
+  --color-accent-fg: var(--accent-fg);
+  --color-accent-soft: var(--accent-soft);
+  --color-group: var(--group);
+  --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
+  --color-ok: var(--ok);
+  --color-ok-soft: var(--ok-soft);
+  --color-promo: var(--promo);
+  --color-promo-ink: var(--promo-ink);
+}
+
+@keyframes promo-shine {
+  0% {
+    transform: translateX(-130%);
+  }
+  100% {
+    transform: translateX(130%);
+  }
+}
+
+.promo-link {
+  position: relative;
+  overflow: hidden;
+}
+
+.promo-link::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(110deg, transparent 30%, rgb(255 255 255 / 0.55) 50%, transparent 70%);
+  animation: promo-shine 2.8s ease-in-out infinite;
+  pointer-events: none;
+}
+
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.toast-in {
+  animation: toast-in 160ms ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .promo-link::after {
+    animation: none;
+    display: none;
+  }
+
+  .toast-in {
+    animation: none;
+  }
+}
