@@ -85,6 +85,64 @@ export function resizeCrop(
   return clampCrop({ x, y, w, h })
 }
 
+export function rotateCrop(crop: CropRect, clockwise: boolean): CropRect {
+  if (clockwise) {
+    return clampCrop({
+      x: 1 - crop.y - crop.h,
+      y: crop.x,
+      w: crop.h,
+      h: crop.w,
+    })
+  }
+  return clampCrop({
+    x: crop.y,
+    y: 1 - crop.x - crop.w,
+    w: crop.h,
+    h: crop.w,
+  })
+}
+
+export function flipCrop(crop: CropRect, horizontal: boolean): CropRect {
+  if (horizontal) return clampCrop({ ...crop, x: 1 - crop.x - crop.w })
+  return clampCrop({ ...crop, y: 1 - crop.y - crop.h })
+}
+
+export function normalizeRotation(degrees: number): number {
+  return ((degrees % 360) + 360) % 360
+}
+
+export function rotatedSize(width: number, height: number, degrees: number) {
+  const radians = (normalizeRotation(degrees) * Math.PI) / 180
+  const cosine = Math.abs(Math.cos(radians))
+  const sine = Math.abs(Math.sin(radians))
+  return {
+    w: Math.max(1, Math.round(width * cosine + height * sine)),
+    h: Math.max(1, Math.round(width * sine + height * cosine)),
+  }
+}
+
+export function drawRotatedImage(
+  source: CanvasImageSource,
+  sourceWidth: number,
+  sourceHeight: number,
+  degrees: number,
+  canvas: HTMLCanvasElement,
+  flipH = false,
+  flipV = false,
+) {
+  const size = rotatedSize(sourceWidth, sourceHeight, degrees)
+  canvas.width = size.w
+  canvas.height = size.h
+  const context = canvas.getContext('2d')
+  if (!context) return size
+  context.clearRect(0, 0, size.w, size.h)
+  context.translate(size.w / 2, size.h / 2)
+  context.scale(flipH ? -1 : 1, flipV ? -1 : 1)
+  context.rotate((degrees * Math.PI) / 180)
+  context.drawImage(source, -sourceWidth / 2, -sourceHeight / 2, sourceWidth, sourceHeight)
+  return size
+}
+
 export function cropPixels(crop: CropRect, width: number, height: number) {
   const x = Math.round(crop.x * width)
   const y = Math.round(crop.y * height)

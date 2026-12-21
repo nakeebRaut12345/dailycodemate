@@ -88,7 +88,7 @@ const tools = [
   {
     id: 'crop',
     name: 'Image crop',
-    blurb: 'Crop, resize, and compress a photo',
+    blurb: 'Crop, rotate, straighten, resize, and compress a photo',
     group: 'Other',
   },
   {
