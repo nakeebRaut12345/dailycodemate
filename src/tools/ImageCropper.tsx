@@ -96,6 +96,7 @@ export function ImageCropper() {
   const [originalSize, setOriginalSize] = useState({ w: 0, h: 0 })
   const [imageReady, setImageReady] = useState(false)
   const [turns, setTurns] = useState(0)
+  const [fineAngle, setFineAngle] = useState(0)
   const [flipH, setFlipH] = useState(false)
   const [flipV, setFlipV] = useState(false)
   const [mode, setMode] = useState<CropMode>('rect')
@@ -113,7 +114,7 @@ export function ImageCropper() {
   const [dragging, setDragging] = useState(false)
   const [error, setError] = useState('')
 
-  const rotation = turns * 90
+  const rotation = turns * 90 + fineAngle
   const aspect = aspectId === 'free' ? null : Number(aspectId)
   const imageAspect = natural.h > 0 ? natural.w / natural.h : 1
   const rectPixels = natural.w > 0 ? cropPixels(crop, natural.w, natural.h) : null
@@ -239,6 +240,7 @@ export function ImageCropper() {
     setOriginalSize({ w: 0, h: 0 })
     setImageReady(false)
     setTurns(0)
+    setFineAngle(0)
     setFlipH(false)
     setFlipV(false)
     setSizeTouched(false)
@@ -263,6 +265,7 @@ export function ImageCropper() {
     if (!imageReady || originalSize.w < 1 || originalSize.h < 1) return
     const nextCrop = defaultCrop(null, originalSize.w / originalSize.h)
     setTurns(0)
+    setFineAngle(0)
     setFlipH(false)
     setFlipV(false)
     setMode('rect')
@@ -291,7 +294,7 @@ export function ImageCropper() {
     const image = imageRef.current
     if (!image || !imageReady) return
     const nextTurns = (turns + (clockwise ? 1 : 3)) % 4
-    const nextSize = rotatedSize(image.naturalWidth, image.naturalHeight, nextTurns * 90)
+    const nextSize = rotatedSize(image.naturalWidth, image.naturalHeight, nextTurns * 90 + fineAngle)
     const nextAspect = nextSize.h > 0 ? nextSize.w / nextSize.h : 1
     setTurns(nextTurns)
     if (aspect) {
@@ -422,6 +425,7 @@ export function ImageCropper() {
     setOriginalSize({ w: 0, h: 0 })
     setImageReady(false)
     setTurns(0)
+    setFineAngle(0)
     setFlipH(false)
     setFlipV(false)
     setMode('rect')
@@ -553,6 +557,21 @@ export function ImageCropper() {
                 </TransformButton>
               </div>
             </div>
+            <label className={fieldClass}>
+              Angle {fineAngle}°
+              <input
+                className="h-11 w-full accent-accent sm:h-9"
+                type="range"
+                min={-45}
+                max={45}
+                step={1}
+                value={fineAngle}
+                onChange={(event) => {
+                  setFineAngle(Number(event.target.value))
+                  setSizeTouched(false)
+                }}
+              />
+            </label>
             <label className={narrowFieldClass}>
               Width
               <input
