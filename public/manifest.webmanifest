@@ -1,7 +1,7 @@
 {
   "name": "Daily Coding Mate",
   "short_name": "Coding Mate",
-  "description": "Developer utilities that stay in the browser",
+  "description": "Free online developer tools for JSON formatter, JSON web token, SQL formatter, regex tester, UUID generator, QR code, image crop, text diff, and more.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",

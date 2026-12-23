@@ -2,7 +2,9 @@ const CACHE = 'codetools-runtime'
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
-    caches.open(CACHE).then((cache) => cache.addAll(['/', '/manifest.webmanifest', '/icon-192.png', '/icon-512.png'])),
+    caches.open(CACHE).then((cache) =>
+      cache.addAll(['/', '/manifest.webmanifest', '/icon-192.png', '/icon-512.png', '/og-image.png']),
+    ),
   )
   self.skipWaiting()
 })

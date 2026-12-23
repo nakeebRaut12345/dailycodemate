@@ -1,7 +1,23 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState, type MouseEvent } from 'react'
+import {
+  homePage,
+  isToolId,
+  pageForTool,
+  pageFromLocation,
+  sortedTools,
+  toolById,
+  toolGroups,
+  toolPath,
+  tools,
+  type Page,
+  type Tool,
+  type ToolId,
+} from './catalog'
 import { applyTheme, readTheme, type Theme } from './lib/theme'
+import { applySeo } from './seo'
 import { Toaster } from './Toaster'
 import { inputClass } from './ui'
+import { Home } from './tools/Home'
 import { ImageCropper } from './tools/ImageCropper'
 import { JsonCompare } from './tools/JsonCompare'
 import { JsonFormatter } from './tools/JsonFormatter'
@@ -15,89 +31,6 @@ import { Stopwatch } from './tools/Stopwatch'
 import { TextCompare } from './tools/TextCompare'
 import { TextFormatter } from './tools/TextFormatter'
 import { UuidCreator } from './tools/UuidCreator'
-
-const toolGroups = ['JSON', 'Text', 'Code', 'Generate', 'Other'] as const
-
-const tools = [
-  {
-    id: 'json',
-    name: 'JSON formatter',
-    blurb: 'Pretty-print, minify, and validate JSON',
-    group: 'JSON',
-  },
-  {
-    id: 'diff',
-    name: 'JSON diff',
-    blurb: 'Compare two JSON values',
-    group: 'JSON',
-  },
-  {
-    id: 'excel',
-    name: 'JSON ↔ Excel',
-    blurb: 'Turn JSON into a spreadsheet, or a spreadsheet into JSON',
-    group: 'JSON',
-  },
-  {
-    id: 'format',
-    name: 'Text formatter',
-    blurb: 'Change case, clean lines, and rewrite lists',
-    group: 'Text',
-  },
-  {
-    id: 'text',
-    name: 'Text diff',
-    blurb: 'Compare two blocks of text',
-    group: 'Text',
-  },
-  {
-    id: 'regex',
-    name: 'Regex',
-    blurb: 'Test a pattern or read what it matches',
-    group: 'Text',
-  },
-  {
-    id: 'sql',
-    name: 'SQL formatter',
-    blurb: 'Pretty-print SQL queries',
-    group: 'Code',
-  },
-  {
-    id: 'jwt',
-    name: 'JWT',
-    blurb: 'Decode a token or create an HMAC-signed one',
-    group: 'Code',
-  },
-  {
-    id: 'uuid',
-    name: 'UUID creator',
-    blurb: 'Generate UUID v4 and v7 values',
-    group: 'Generate',
-  },
-  {
-    id: 'password',
-    name: 'Password',
-    blurb: 'Check how strong a password is',
-    group: 'Generate',
-  },
-  {
-    id: 'qr',
-    name: 'QR code',
-    blurb: 'Turn text or a URL into a QR code',
-    group: 'Generate',
-  },
-  {
-    id: 'crop',
-    name: 'Image crop',
-    blurb: 'Crop, rotate, straighten, resize, and compress a photo',
-    group: 'Other',
-  },
-  {
-    id: 'timer',
-    name: 'Stopwatch',
-    blurb: 'Time an interval with laps',
-    group: 'Other',
-  },
-] as const
 
 const panels = {
   json: JsonFormatter,
@@ -115,21 +48,15 @@ const panels = {
   timer: Stopwatch,
 } as const
 
-type ToolId = (typeof tools)[number]['id']
-type Tool = (typeof tools)[number]
-
-const sortedTools = [...tools].sort((left, right) => left.name.localeCompare(right.name))
-
 const RECENT_KEY = 'codetools-recent'
 const RECENT_LIMIT = 5
 
-function readTool(): ToolId {
-  const hash = window.location.hash.replace('#', '')
-  return tools.some((tool) => tool.id === hash) ? (hash as ToolId) : 'json'
+function readPage(): Page {
+  return pageFromLocation(window.location.pathname, window.location.hash)
 }
 
-function isToolId(value: unknown): value is ToolId {
-  return typeof value === 'string' && tools.some((tool) => tool.id === value)
+function canonicalPath(page: Page): string {
+  return page.path
 }
 
 function readRecent(): ToolId[] {
@@ -151,25 +78,35 @@ function saveRecent(ids: ToolId[]): ToolId[] {
   return ids
 }
 
+function shouldHandleClick(event: MouseEvent<HTMLAnchorElement>): boolean {
+  return event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey
+}
+
 function App() {
-  const [toolId, setToolId] = useState<ToolId>(readTool)
+  const [page, setPage] = useState<Page>(readPage)
   const [query, setQuery] = useState('')
-  const [recentIds, setRecentIds] = useState<ToolId[]>(() => saveRecent(rememberTool(readTool(), readRecent())))
+  const [recentIds, setRecentIds] = useState<ToolId[]>(() => {
+    const current = readPage()
+    return current.kind === 'tool' ? saveRecent(rememberTool(current.tool.id, readRecent())) : readRecent()
+  })
   const [theme, setTheme] = useState<Theme>(readTheme)
   const [searchOpen, setSearchOpen] = useState(false)
   const [openGroups, setOpenGroups] = useState<string[]>(() => {
     const first = toolGroups[0]
-    const current = tools.find((tool) => tool.id === readTool()) ?? tools[0]
-    return current.group === first ? [first] : [first, current.group]
+    const current = readPage()
+    if (current.kind !== 'tool' || current.tool.group === first) return [first]
+    return [first, current.tool.group]
   })
   const searchRef = useRef<HTMLDivElement>(null)
-  const active = tools.find((tool) => tool.id === toolId) ?? tools[0]
+  const activeTool = page.kind === 'tool' ? page.tool : null
   const searching = query.trim().length > 0
   const visibleTools = useMemo(() => {
     const needle = query.trim().toLowerCase()
     if (!needle) return sortedTools
     return sortedTools.filter((tool) =>
-      `${tool.name} ${tool.blurb} ${tool.id} ${tool.group}`.toLowerCase().includes(needle),
+      `${tool.name} ${tool.blurb} ${tool.description} ${tool.keywords.join(' ')} ${tool.id} ${tool.slug} ${tool.group}`
+        .toLowerCase()
+        .includes(needle),
     )
   }, [query])
   const visibleGroups = useMemo(() => {
@@ -181,25 +118,40 @@ function App() {
       .filter((entry) => entry.tools.length > 0)
   }, [visibleTools])
   const recentTools = recentIds
-    .filter((id) => id !== toolId)
-    .map((id) => tools.find((tool) => tool.id === id))
+    .filter((id) => id !== activeTool?.id)
+    .map((id) => toolById(id))
     .filter((tool) => tool !== undefined)
     .slice(0, 4)
   const suggestions = visibleTools
 
   useEffect(() => {
-    setOpenGroups((current) => (current.includes(active.group) ? current : [...current, active.group]))
-  }, [active.group])
+    applySeo(page)
+    const nextPath = canonicalPath(page)
+    if (window.location.pathname !== nextPath || window.location.hash) {
+      window.history.replaceState(null, '', nextPath)
+    }
+  }, [page])
 
   useEffect(() => {
-    const onHashChange = () => {
-      const id = readTool()
-      setToolId(id)
-      setRecentIds((current) => saveRecent(rememberTool(id, current)))
+    if (!activeTool) return
+    setOpenGroups((current) => (current.includes(activeTool.group) ? current : [...current, activeTool.group]))
+  }, [activeTool])
+
+  useEffect(() => {
+    const syncFromLocation = () => {
+      const next = readPage()
+      setPage(next)
+      if (next.kind === 'tool') {
+        setRecentIds((current) => saveRecent(rememberTool(next.tool.id, current)))
+      }
       window.scrollTo({ top: 0, left: 0 })
     }
-    window.addEventListener('hashchange', onHashChange)
-    return () => window.removeEventListener('hashchange', onHashChange)
+    window.addEventListener('popstate', syncFromLocation)
+    window.addEventListener('hashchange', syncFromLocation)
+    return () => {
+      window.removeEventListener('popstate', syncFromLocation)
+      window.removeEventListener('hashchange', syncFromLocation)
+    }
   }, [])
 
   useEffect(() => {
@@ -226,17 +178,25 @@ function App() {
     setTheme(next)
   }
 
-  function openTool(id: ToolId) {
-    const next = tools.find((tool) => tool.id === id)
-    setToolId(id)
-    setRecentIds((current) => saveRecent(rememberTool(id, current)))
-    if (next) {
-      setOpenGroups((current) => (current.includes(next.group) ? current : [...current, next.group]))
+  function goTo(next: Page) {
+    setPage(next)
+    if (next.kind === 'tool') {
+      setRecentIds((current) => saveRecent(rememberTool(next.tool.id, current)))
+      setOpenGroups((current) => (current.includes(next.tool.group) ? current : [...current, next.tool.group]))
     }
-    window.history.replaceState(null, '', `#${id}`)
+    window.history.pushState(null, '', next.path)
     window.scrollTo({ top: 0, left: 0 })
     setQuery('')
     setSearchOpen(false)
+  }
+
+  function openTool(id: ToolId) {
+    const next = toolById(id)
+    if (next) goTo(pageForTool(next))
+  }
+
+  function openHome() {
+    goTo(homePage)
   }
 
   function toggleGroup(group: string) {
@@ -245,10 +205,16 @@ function App() {
     )
   }
 
-  const Panel = panels[toolId] ?? JsonFormatter
+  const Panel = activeTool ? (panels[activeTool.id] ?? JsonFormatter) : null
 
   return (
     <div className="flex min-h-svh flex-col bg-paper font-sans text-body antialiased">
+      <a
+        href="#tool-panel"
+        className="sr-only focus:not-sr-only focus:absolute focus:top-3 focus:left-3 focus:z-50 focus:rounded-lg focus:bg-panel focus:px-3 focus:py-2 focus:text-ink"
+      >
+        Skip to content
+      </a>
       <header className="border-b border-line bg-panel px-4 py-3 sm:px-6 sm:py-4">
         <div className="flex flex-col gap-3 md:flex-row md:items-center md:gap-4">
           <div className="flex min-w-0 items-center gap-3">
@@ -259,9 +225,19 @@ function App() {
               {'{ }'}
             </span>
             <div className="min-w-0">
-              <p className="text-[18px] leading-tight font-extrabold tracking-tight sm:text-[22px] md:text-[26px]" aria-label="Daily Coding Mate">
-                <span className="text-accent">Daily Coding</span>{' '}
-                <span className="text-ink">Mate</span>
+              <p className="text-[18px] leading-tight font-extrabold tracking-tight sm:text-[22px] md:text-[26px]">
+                <a
+                  href="/"
+                  className="text-ink no-underline outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                  aria-label="Daily Coding Mate home"
+                  onClick={(event) => {
+                    if (!shouldHandleClick(event)) return
+                    event.preventDefault()
+                    openHome()
+                  }}
+                >
+                  <span className="text-accent">Daily Coding</span> <span className="text-ink">Mate</span>
+                </a>
               </p>
               <p className="mt-1 text-[13px] text-pretty text-muted">Developer utilities that stay in the browser</p>
             </div>
@@ -355,15 +331,19 @@ function App() {
                 ) : (
                   suggestions.map((tool) => (
                     <li key={tool.id}>
-                      <button
-                        type="button"
-                        className="flex w-full cursor-pointer flex-col items-start rounded-lg px-3 py-2 text-left text-ink outline-none hover:bg-accent-soft focus-visible:bg-accent-soft"
+                      <a
+                        href={toolPath(tool)}
+                        className="flex w-full cursor-pointer flex-col items-start rounded-lg px-3 py-2 text-left text-ink no-underline outline-none hover:bg-accent-soft focus-visible:bg-accent-soft"
                         onMouseDown={(event) => event.preventDefault()}
-                        onClick={() => openTool(tool.id)}
+                        onClick={(event) => {
+                          if (!shouldHandleClick(event)) return
+                          event.preventDefault()
+                          openTool(tool.id)
+                        }}
                       >
                         <span className="text-sm font-medium">{tool.name}</span>
                         <small className="text-[12px] text-muted">{tool.blurb}</small>
-                      </button>
+                      </a>
                     </li>
                   ))
                 )}
@@ -375,14 +355,18 @@ function App() {
               <p className="mb-2 px-1 text-[12px] font-semibold tracking-wide text-muted uppercase">Recent</p>
               <div className="grid grid-cols-2 gap-1.5">
                 {recentTools.map((tool) => (
-                  <button
+                  <a
                     key={tool.id}
-                    type="button"
-                    className="min-h-9 cursor-pointer truncate rounded-lg border border-line bg-paper px-2.5 text-left text-sm text-ink outline-none hover:border-accent/45 hover:bg-accent-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
-                    onClick={() => openTool(tool.id)}
+                    href={toolPath(tool)}
+                    className="min-h-9 truncate rounded-lg border border-line bg-paper px-2.5 py-2 text-left text-sm text-ink no-underline outline-none hover:border-accent/45 hover:bg-accent-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                    onClick={(event) => {
+                      if (!shouldHandleClick(event)) return
+                      event.preventDefault()
+                      openTool(tool.id)
+                    }}
                   >
                     {tool.name}
-                  </button>
+                  </a>
                 ))}
               </div>
             </div>
@@ -412,10 +396,10 @@ function App() {
                 {expanded ? (
                   <div className="grid grid-cols-2 gap-2 border-t border-line p-2 md:flex md:flex-col">
                     {groupTools.map((tool) => (
-                      <ToolNavButton
+                      <ToolNavLink
                         key={tool.id}
                         tool={tool}
-                        selected={tool.id === toolId}
+                        selected={tool.id === activeTool?.id}
                         onOpen={openTool}
                       />
                     ))}
@@ -430,19 +414,74 @@ function App() {
         </nav>
 
         <main className="relative min-w-0 px-4 py-4 sm:px-6 sm:py-5 md:px-8 md:pt-7 md:pb-10" id="tool-panel">
+          <nav className="mb-3 text-sm text-muted" aria-label="Breadcrumb">
+            <a
+              href="/"
+              className="text-muted no-underline outline-none hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+              onClick={(event) => {
+                if (!shouldHandleClick(event)) return
+                event.preventDefault()
+                openHome()
+              }}
+            >
+              Daily Coding Mate
+            </a>
+            {activeTool ? (
+              <>
+                <span aria-hidden="true"> / </span>
+                <span className="text-ink">{activeTool.name}</span>
+              </>
+            ) : null}
+          </nav>
           <div className="mb-5">
-            <h1 className="text-2xl font-semibold tracking-tight text-ink sm:text-[32px]">{active.name}</h1>
-            <p className="mt-1 text-muted">{active.blurb}</p>
+            <h1 className="text-2xl font-semibold tracking-tight text-ink sm:text-[32px]">{page.heading}</h1>
+            <p className="mt-1 text-muted">{page.kind === 'tool' ? page.tool.description : page.description}</p>
+            {page.kind === 'tool' ? (
+              <p className="mt-2 text-sm text-muted">Related searches: {page.tool.keywords.join(', ')}</p>
+            ) : null}
           </div>
-          <Panel />
+          {page.kind === 'home' ? <Home onOpen={(tool) => openTool(tool.id)} /> : Panel ? <Panel /> : null}
         </main>
       </div>
+      <footer className="border-t border-line bg-panel px-4 py-5 sm:px-6">
+        <p className="text-sm text-muted">
+          {tools.length} free developer tools that run in your browser: JSON formatter, JSON web token decoder, SQL
+          formatter, regex tester, UUID generator, QR code, image crop, text diff, and more. No upload and no account
+          required.
+        </p>
+        <nav className="mt-3" aria-label="All tools">
+          <ul className="flex flex-wrap gap-x-3 gap-y-2 text-sm">
+            {tools.map((tool) => (
+              <li key={tool.id}>
+                <a
+                  href={toolPath(tool)}
+                  className="text-ink no-underline outline-none hover:text-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                  onClick={(event) => {
+                    if (!shouldHandleClick(event)) return
+                    event.preventDefault()
+                    openTool(tool.id)
+                  }}
+                >
+                  {tool.name}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+        <p className="mt-4 text-sm text-muted">
+          Also try{' '}
+          <a className="text-ink underline-offset-2 hover:underline" href="https://dailyusemate.com" rel="noreferrer">
+            DailyUseMate
+          </a>{' '}
+          for calculators and everyday utilities.
+        </p>
+      </footer>
       <Toaster />
     </div>
   )
 }
 
-function ToolNavButton({
+function ToolNavLink({
   tool,
   selected,
   onOpen,
@@ -452,19 +491,23 @@ function ToolNavButton({
   onOpen: (id: ToolId) => void
 }) {
   return (
-    <button
-      type="button"
-      className={`flex min-h-11 min-w-0 cursor-pointer flex-col items-start gap-0.5 rounded-lg border-l-4 px-3 py-2 text-left text-ink outline-none hover:bg-accent-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent md:w-full ${
+    <a
+      href={toolPath(tool)}
+      className={`flex min-h-11 min-w-0 flex-col items-start gap-0.5 rounded-lg border-l-4 px-3 py-2 text-left text-ink no-underline outline-none hover:bg-accent-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent md:w-full ${
         selected ? 'border-accent bg-accent-soft' : 'border-transparent bg-paper'
       }`}
       aria-current={selected ? 'page' : undefined}
-      onClick={() => onOpen(tool.id)}
+      onClick={(event) => {
+        if (!shouldHandleClick(event)) return
+        event.preventDefault()
+        onOpen(tool.id)
+      }}
     >
       <span className="text-sm font-medium md:text-base">{tool.name}</span>
       <small className="line-clamp-2 text-[12px] leading-snug text-muted md:line-clamp-none md:text-[12.5px]">
         {tool.blurb}
       </small>
-    </button>
+    </a>
   )
 }
 
