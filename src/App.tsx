@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type MouseEvent } from 'react'
 import {
+  defaultPage,
   homePage,
   isToolId,
   pageForTool,
@@ -19,24 +20,35 @@ import { Toaster } from './Toaster'
 import { inputClass } from './ui'
 import { Home } from './tools/Home'
 import { ImageCropper } from './tools/ImageCropper'
+import { ImageToPdf } from './tools/ImageToPdf'
 import { JsonCompare } from './tools/JsonCompare'
 import { JsonFormatter } from './tools/JsonFormatter'
 import { JsonToExcel } from './tools/JsonToExcel'
 import { JwtDecoder } from './tools/JwtDecoder'
 import { PasswordAnalyzer } from './tools/PasswordAnalyzer'
+import { Pomodoro } from './tools/Pomodoro'
+import { PdfMerger } from './tools/PdfMerger'
+import { PdfToImage } from './tools/PdfToImage'
+import { PdfToWord } from './tools/PdfToWord'
 import { QrGenerator } from './tools/QrGenerator'
 import { RegexTool } from './tools/RegexTool'
 import { SqlFormatter } from './tools/SqlFormatter'
 import { Stopwatch } from './tools/Stopwatch'
+import { FindReplace } from './tools/FindReplace'
 import { TextCompare } from './tools/TextCompare'
 import { TextFormatter } from './tools/TextFormatter'
+import { UnitConverter } from './tools/UnitConverter'
 import { UuidCreator } from './tools/UuidCreator'
+import { WordCounter } from './tools/WordCounter'
+import { WordToPdf } from './tools/WordToPdf'
 
 const panels = {
   json: JsonFormatter,
   diff: JsonCompare,
   text: TextCompare,
   format: TextFormatter,
+  words: WordCounter,
+  replace: FindReplace,
   excel: JsonToExcel,
   sql: SqlFormatter,
   jwt: JwtDecoder,
@@ -44,8 +56,15 @@ const panels = {
   uuid: UuidCreator,
   password: PasswordAnalyzer,
   qr: QrGenerator,
+  merge: PdfMerger,
+  wordpdf: WordToPdf,
+  pdfword: PdfToWord,
+  imgpdf: ImageToPdf,
+  pdfimg: PdfToImage,
   crop: ImageCropper,
+  units: UnitConverter,
   timer: Stopwatch,
+  pomodoro: Pomodoro,
 } as const
 
 const RECENT_KEY = 'codetools-recent'
@@ -196,6 +215,10 @@ function App() {
   }
 
   function openHome() {
+    goTo(defaultPage())
+  }
+
+  function openTools() {
     goTo(homePage)
   }
 
@@ -281,7 +304,7 @@ function App() {
 
       <div className="grid min-h-0 flex-1 grid-cols-1 md:grid-cols-[280px_1fr]">
         <nav
-          className="grid grid-cols-2 gap-2 border-b border-line bg-panel p-3 md:flex md:flex-col md:border-r md:border-b-0 md:p-4"
+          className="order-2 grid grid-cols-2 gap-2 border-t border-line bg-panel p-3 md:order-1 md:flex md:flex-col md:border-t-0 md:border-r md:border-b-0 md:p-4"
           aria-label="Developer tools"
         >
           <div
@@ -350,6 +373,22 @@ function App() {
               </ul>
             ) : null}
           </div>
+          <a
+            href="/tools"
+            className={`col-span-2 flex min-h-11 items-center rounded-lg border px-3 py-2 text-sm font-semibold no-underline outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent md:mb-1 md:min-h-10 ${
+              page.kind === 'home'
+                ? 'border-accent bg-accent-soft text-ink'
+                : 'border-line bg-paper text-ink hover:border-accent/45 hover:bg-accent-soft'
+            }`}
+            aria-current={page.kind === 'home' ? 'page' : undefined}
+            onClick={(event) => {
+              if (!shouldHandleClick(event)) return
+              event.preventDefault()
+              openTools()
+            }}
+          >
+            All tools
+          </a>
           {!query.trim() && recentTools.length > 0 ? (
             <div className="col-span-2 md:mb-2 md:w-full">
               <p className="mb-2 px-1 text-[12px] font-semibold tracking-wide text-muted uppercase">Recent</p>
@@ -413,7 +452,7 @@ function App() {
           ) : null}
         </nav>
 
-        <main className="relative min-w-0 px-4 py-4 sm:px-6 sm:py-5 md:px-8 md:pt-7 md:pb-10" id="tool-panel">
+        <main className="relative order-1 min-w-0 px-4 py-4 sm:px-6 sm:py-5 md:order-2 md:px-8 md:pt-7 md:pb-10" id="tool-panel">
           <nav className="mb-3 text-sm text-muted" aria-label="Breadcrumb">
             <a
               href="/"
@@ -436,17 +475,14 @@ function App() {
           <div className="mb-5">
             <h1 className="text-2xl font-semibold tracking-tight text-ink sm:text-[32px]">{page.heading}</h1>
             <p className="mt-1 text-muted">{page.kind === 'tool' ? page.tool.description : page.description}</p>
-            {page.kind === 'tool' ? (
-              <p className="mt-2 text-sm text-muted">Related searches: {page.tool.keywords.join(', ')}</p>
-            ) : null}
           </div>
           {page.kind === 'home' ? <Home onOpen={(tool) => openTool(tool.id)} /> : Panel ? <Panel /> : null}
         </main>
       </div>
       <footer className="border-t border-line bg-panel px-4 py-5 sm:px-6">
         <p className="text-sm text-muted">
-          {tools.length} free developer tools that run in your browser: JSON formatter, JSON web token decoder, SQL
-          formatter, regex tester, UUID generator, QR code, image crop, text diff, and more. No upload and no account
+          {tools.length} free tools that run in your browser: JSON formatter, word counter, find and replace, unit
+          converter, PDF merger, Word to PDF, PDF to Word, image to PDF, PDF to image, and more. No upload and no account
           required.
         </p>
         <nav className="mt-3" aria-label="All tools">

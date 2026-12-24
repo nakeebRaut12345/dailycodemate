@@ -34,7 +34,7 @@ export function jsonLdForPage(page: Page) {
           '@type': 'WebApplication',
           '@id': `${SITE_URL}/#app`,
           name: SITE_NAME,
-          url: `${SITE_URL}/`,
+          url: absoluteUrl(page.path),
           description: SITE_DESCRIPTION,
           keywords: SITE_KEYWORDS,
           applicationCategory: 'DeveloperApplication',

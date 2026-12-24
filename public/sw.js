@@ -1,4 +1,4 @@
-const CACHE = 'codetools-runtime'
+const CACHE = 'codetools-runtime-v3'
 
 self.addEventListener('install', (event) => {
   event.waitUntil(

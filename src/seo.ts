@@ -1,4 +1,4 @@
-import { OG_IMAGE_PATH, SITE_NAME, absoluteUrl, homePage, type Page } from './catalog'
+import { OG_IMAGE_PATH, SITE_NAME, absoluteUrl, defaultPage, type Page } from './catalog'
 import { jsonLdForPage } from './jsonld'
 
 function upsertMeta(selector: string, attributes: Record<string, string>) {
@@ -31,7 +31,7 @@ function upsertJsonLd(data: unknown) {
   element.textContent = JSON.stringify(data)
 }
 
-export function applySeo(page: Page = homePage) {
+export function applySeo(page: Page = defaultPage()) {
   const url = absoluteUrl(page.path)
   const image = absoluteUrl(OG_IMAGE_PATH)
 

@@ -4,6 +4,7 @@ import type { Plugin } from 'vite'
 import {
   SITE_NAME,
   absoluteUrl,
+  defaultPage,
   escapeHtml,
   homePage,
   pageForTool,
@@ -31,8 +32,7 @@ function fallbackMarkup(page: Page): string {
   return `<main>
       <h1>${escapeHtml(page.heading)}</h1>
       <p>${escapeHtml(page.description)}</p>
-      <p>${escapeHtml(page.keywords)}</p>
-      <p>${escapeHtml(SITE_NAME)} runs these developer tools in your browser. Your data is not uploaded.</p>
+      <p>${escapeHtml(SITE_NAME)} runs these developer tools in your browser. Your data is not uploaded. Enable JavaScript to use the tools.</p>
       <nav aria-label="Developer tools">
         <ul>${links}</ul>
       </nav>
@@ -82,18 +82,19 @@ function applyPage(html: string, page: Page): string {
     /<script type="application\/ld\+json" id="seo-jsonld">[\s\S]*?<\/script>/,
     `<script type="application/ld+json" id="seo-jsonld">${jsonLd}</script>`,
   )
-  next = replaceTag(next, /<div id="root"><\/div>/, `<div id="root">${fallbackMarkup(page)}</div>`)
-  if (next.includes('<div id="root"></div>')) {
-    throw new Error('SEO prerender did not replace the root fallback markup')
+  next = replaceTag(next, /<noscript>[\s\S]*?<\/noscript>/, `<noscript>${fallbackMarkup(page)}</noscript>`)
+  if (next.includes('<div id="root">') && !next.includes('<div id="root"></div>')) {
+    throw new Error('SEO prerender must leave #root empty so the fallback cannot flash before React mounts')
   }
   return next
 }
 
 function sitemapXml(): string {
-  const urls = [homePage, ...tools.map((tool) => pageForTool(tool))]
+  const landing = defaultPage()
+  const urls = [landing, homePage, ...tools.filter((tool) => tool.id !== 'pomodoro').map((tool) => pageForTool(tool))]
   const body = urls
     .map((page) => {
-      const priority = page.kind === 'home' ? '1.0' : '0.8'
+      const priority = page.path === '/' ? '1.0' : page.kind === 'home' ? '0.9' : '0.8'
       return `  <url>
     <loc>${absoluteUrl(page.path)}</loc>
     <changefreq>weekly</changefreq>
@@ -117,7 +118,9 @@ export function seoPlugin(): Plugin {
         const raw = req.url ?? '/'
         const [pathname, search] = raw.split('?')
         const slug = pathname.replace(/\/$/, '').slice(1)
-        if (slug && tools.some((tool) => tool.slug === slug) && !pathname.endsWith('/')) {
+        if (slug === 'tools' && !pathname.endsWith('/')) {
+          req.url = `/tools/${search ? `?${search}` : ''}`
+        } else if (slug && tools.some((tool) => tool.slug === slug) && !pathname.endsWith('/')) {
           req.url = `/${slug}/${search ? `?${search}` : ''}`
         }
         next()
@@ -127,7 +130,12 @@ export function seoPlugin(): Plugin {
       const dist = resolve(process.cwd(), 'dist')
       const indexPath = resolve(dist, 'index.html')
       const source = readFileSync(indexPath, 'utf8')
-      writeFileSync(indexPath, applyPage(source, homePage))
+      writeFileSync(indexPath, applyPage(source, defaultPage()))
+
+      const toolsHtml = applyPage(source, homePage)
+      mkdirSync(resolve(dist, 'tools'), { recursive: true })
+      writeFileSync(resolve(dist, 'tools', 'index.html'), toolsHtml)
+      writeFileSync(resolve(dist, 'tools.html'), toolsHtml)
 
       for (const tool of tools) {
         const page = pageForTool(tool)
@@ -136,6 +144,11 @@ export function seoPlugin(): Plugin {
         mkdirSync(dirname(file), { recursive: true })
         writeFileSync(file, html)
         writeFileSync(resolve(dist, `${tool.slug}.html`), html)
+        if (tool.id === 'pomodoro') {
+          mkdirSync(resolve(dist, 'pomodoro-timer'), { recursive: true })
+          writeFileSync(resolve(dist, 'pomodoro-timer', 'index.html'), html)
+          writeFileSync(resolve(dist, 'pomodoro-timer.html'), html)
+        }
       }
 
       writeFileSync(resolve(dist, 'sitemap.xml'), sitemapXml())

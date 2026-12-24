@@ -42,6 +42,12 @@
   color-scheme: dark;
 }
 
+html,
+body {
+  background: var(--paper);
+  color: var(--body);
+}
+
 @theme inline {
   --font-sans: system-ui, 'Segoe UI', Roboto, sans-serif;
   --font-mono: ui-monospace, 'Cascadia Code', Consolas, monospace;
@@ -100,6 +106,43 @@
 
 .toast-in {
   animation: toast-in 160ms ease-out;
+}
+
+.word-preview h1,
+.word-preview h2,
+.word-preview h3 {
+  margin: 0 0 0.6rem;
+  color: var(--ink);
+  font-weight: 650;
+  line-height: 1.25;
+}
+
+.word-preview p,
+.word-preview ul,
+.word-preview ol,
+.word-preview table {
+  margin: 0 0 0.7rem;
+}
+
+.word-preview ul,
+.word-preview ol {
+  padding-left: 1.25rem;
+}
+
+.word-preview table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.word-preview td,
+.word-preview th {
+  border: 1px solid var(--line);
+  padding: 0.35rem 0.5rem;
+}
+
+.word-preview img {
+  max-width: 100%;
+  height: auto;
 }
 
 @media (prefers-reduced-motion: reduce) {

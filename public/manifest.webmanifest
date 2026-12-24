@@ -1,8 +1,9 @@
 {
   "name": "Daily Coding Mate",
   "short_name": "Coding Mate",
-  "description": "Free online developer tools for JSON formatter, JSON web token, SQL formatter, regex tester, UUID generator, QR code, image crop, text diff, and more.",
+  "description": "Free online tools for JSON formatter, word counter, find and replace, unit converter, PDF merger, Word to PDF, PDF to Word, image to PDF, PDF to image, focus timer, JSON web token, SQL formatter, regex tester, UUID generator, QR code, image crop, text diff, and more.",
   "start_url": "/",
+  "id": "/",
   "scope": "/",
   "display": "standalone",
   "background_color": "#f4f1ea",

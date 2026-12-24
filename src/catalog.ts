@@ -3,10 +3,10 @@ export const SITE_NAME = 'Daily Coding Mate'
 export const SITE_TAGLINE = 'Developer utilities that stay in the browser'
 export const SITE_TITLE = 'Free Online Developer Tools | Daily Coding Mate'
 export const SITE_DESCRIPTION =
-  'Free online developer tools for JSON formatter, JSON web token, SQL formatter, regex tester, UUID generator, QR code, image crop, text diff, and more. Runs in your browser with no upload.'
+  'Free online tools for JSON formatter, word counter, find and replace, unit converter, PDF merger, Word to PDF, PDF to Word, image to PDF, PDF to image, focus timer, JSON web token, SQL formatter, regex tester, UUID generator, QR code, image crop, text diff, and more. Runs in your browser with no upload.'
 export const OG_IMAGE_PATH = '/og-image.png'
 
-export const toolGroups = ['JSON', 'Text', 'Code', 'Generate', 'Other'] as const
+export const toolGroups = ['JSON', 'Text', 'Code', 'Generate', 'PDF', 'Other'] as const
 
 const appKeywords = [
   'daily coding mate',
@@ -144,6 +144,49 @@ export const tools = [
       'comma separated',
       'text tools',
       'online text formatter',
+    ],
+    group: 'Text',
+  },
+  {
+    id: 'words',
+    slug: 'word-counter',
+    name: 'Word counter',
+    blurb: 'Count words, characters, sentences, and reading time',
+    seoTitle: 'Word & Character Counter',
+    description:
+      'Count words, characters, sentences, paragraphs, and reading time as you type. A private in-browser word counter for essays, captions, and drafts.',
+    keywords: [
+      'word counter',
+      'word count',
+      'character counter',
+      'character count',
+      'letter count',
+      'sentence counter',
+      'paragraph counter',
+      'reading time',
+      'online word counter',
+      'count words',
+      'words in text',
+    ],
+    group: 'Text',
+  },
+  {
+    id: 'replace',
+    slug: 'find-and-replace',
+    name: 'Find and replace',
+    blurb: 'Find text and replace every match',
+    seoTitle: 'Find and Replace Text',
+    description:
+      'Find text and replace every match in your browser. Match case, whole words, or a regular expression without uploading the document.',
+    keywords: [
+      'find and replace',
+      'find replace',
+      'replace text',
+      'search and replace',
+      'text replace',
+      'replace all',
+      'online find and replace',
+      'find and replace online',
     ],
     group: 'Text',
   },
@@ -321,6 +364,100 @@ export const tools = [
     group: 'Generate',
   },
   {
+    id: 'merge',
+    slug: 'pdf-merger',
+    name: 'PDF merger',
+    blurb: 'Combine two or more PDF files into one',
+    seoTitle: 'Merge PDF Files Online',
+    description:
+      'Merge two or more PDF files into one document in your browser. Arrange the order, download the combined PDF, and keep files on your device.',
+    keywords: [
+      'pdf merger',
+      'merge pdf',
+      'combine pdf',
+      'join pdf',
+      'pdf combiner',
+      'merge pdf files',
+      'online pdf merger',
+      'combine pdf files',
+    ],
+    group: 'PDF',
+  },
+  {
+    id: 'wordpdf',
+    slug: 'word-to-pdf',
+    name: 'Word to PDF',
+    blurb: 'Convert a .docx file to PDF',
+    seoTitle: 'Word to PDF Converter',
+    description:
+      'Convert a Word .docx file to PDF in your browser. Keep the document on your device and download the PDF when it is ready.',
+    keywords: [
+      'word to pdf',
+      'docx to pdf',
+      'convert word to pdf',
+      'word to pdf converter',
+      'doc to pdf',
+      'online word to pdf',
+    ],
+    group: 'PDF',
+  },
+  {
+    id: 'pdfword',
+    slug: 'pdf-to-word',
+    name: 'PDF to Word',
+    blurb: 'Extract PDF text into a .docx file',
+    seoTitle: 'PDF to Word Converter',
+    description:
+      'Convert a PDF to a Word .docx file in your browser. Extract the text, download the document, and keep the file on your device.',
+    keywords: [
+      'pdf to word',
+      'pdf to docx',
+      'convert pdf to word',
+      'pdf to word converter',
+      'pdf to doc',
+      'online pdf to word',
+    ],
+    group: 'PDF',
+  },
+  {
+    id: 'imgpdf',
+    slug: 'image-to-pdf',
+    name: 'Image to PDF',
+    blurb: 'Turn photos into a PDF document',
+    seoTitle: 'Image to PDF Converter',
+    description:
+      'Convert JPG, PNG, or WebP images into a PDF in your browser. Arrange the pages, download the file, and keep photos on your device.',
+    keywords: [
+      'image to pdf',
+      'jpg to pdf',
+      'png to pdf',
+      'photo to pdf',
+      'picture to pdf',
+      'convert image to pdf',
+      'images to pdf',
+    ],
+    group: 'PDF',
+  },
+  {
+    id: 'pdfimg',
+    slug: 'pdf-to-image',
+    name: 'PDF to image',
+    blurb: 'Save PDF pages as PNG or JPEG images',
+    seoTitle: 'PDF to Image Converter',
+    description:
+      'Convert PDF pages to PNG or JPEG images in your browser. Download one image or a ZIP of every page without uploading the file.',
+    keywords: [
+      'pdf to image',
+      'pdf to jpg',
+      'pdf to png',
+      'pdf to jpeg',
+      'convert pdf to image',
+      'pdf page to image',
+      'online pdf to jpg',
+    ],
+    group: 'PDF',
+  },
+  {
     id: 'crop',
     slug: 'image-crop',
     name: 'Image crop',
@@ -357,6 +494,29 @@ export const tools = [
     group: 'Other',
   },
   {
+    id: 'units',
+    slug: 'unit-converter',
+    name: 'Unit converter',
+    blurb: 'Convert length, mass, temperature, volume, and more',
+    seoTitle: 'Online Unit Converter',
+    description:
+      'Convert length, mass, temperature, volume, area, speed, time, and data size in your browser. Switch units instantly with no upload.',
+    keywords: [
+      'unit converter',
+      'unit conversion',
+      'length converter',
+      'weight converter',
+      'temperature converter',
+      'celsius to fahrenheit',
+      'kg to lb',
+      'cm to inches',
+      'metric converter',
+      'online unit converter',
+      'measurement converter',
+    ],
+    group: 'Other',
+  },
+  {
     id: 'timer',
     slug: 'stopwatch',
     name: 'Stopwatch',
@@ -374,6 +534,29 @@ export const tools = [
       'online timer',
       'lap stopwatch',
       'free stopwatch',
+    ],
+    group: 'Other',
+  },
+  {
+    id: 'pomodoro',
+    slug: 'focus-timer',
+    name: 'Focus timer',
+    blurb: 'Work timer with rest alerts',
+    seoTitle: 'Focus Timer Online',
+    description:
+      'Run a focus timer in your browser. Work, rest, and long breaks beep and can say when it is time for rest or time to focus.',
+    keywords: [
+      'focus timer',
+      'work timer',
+      'study timer',
+      'break timer',
+      'rest timer',
+      'productivity timer',
+      'pomodoro',
+      'pomodoro timer',
+      'pomodoro technique',
+      'online pomodoro',
+      'pomodoro clock',
     ],
     group: 'Other',
   },
@@ -406,7 +589,7 @@ export const SITE_KEYWORDS = SITE_KEYWORD_LIST.join(', ')
 export type Page =
   | {
       kind: 'home'
-      path: '/'
+      path: '/tools'
       title: string
       description: string
       heading: string
@@ -424,7 +607,7 @@ export type Page =
 
 export const homePage: Page = {
   kind: 'home',
-  path: '/',
+  path: '/tools',
   title: SITE_TITLE,
   description: SITE_DESCRIPTION,
   heading: 'Free online developer tools',
@@ -446,7 +629,14 @@ export function toolBySlug(slug: string): Tool | undefined {
 }
 
 export function toolPath(tool: Tool): string {
+  if (tool.id === 'pomodoro') return '/'
   return `/${tool.slug}`
+}
+
+export function defaultPage(): Page {
+  const tool = toolById('pomodoro')
+  if (!tool) throw new Error('Focus timer tool is required')
+  return pageForTool(tool)
 }
 
 export function absoluteUrl(path: string): string {
@@ -490,7 +680,8 @@ export function pageFromLocation(pathname: string, hash: string): Page {
   if (hashed) return pageForTool(hashed)
 
   const path = normalizePath(pathname)
-  if (path === '/') return homePage
+  if (path === '/tools') return homePage
+  if (path === '/' || path === '/focus-timer' || path === '/pomodoro-timer') return defaultPage()
 
   const slug = path.slice(1)
   const bySlug = toolBySlug(slug)
@@ -499,7 +690,7 @@ export function pageFromLocation(pathname: string, hash: string): Page {
   const byId = toolById(slug)
   if (byId) return pageForTool(byId)
 
-  return homePage
+  return defaultPage()
 }
 
 export function escapeHtml(value: string): string {
