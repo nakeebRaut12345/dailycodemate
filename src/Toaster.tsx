@@ -17,8 +17,8 @@ export function Toaster() {
   return (
     <div className="pointer-events-none fixed inset-x-0 top-4 z-50 flex justify-center px-4">
       <p
-        className={`toast-in pointer-events-auto rounded-lg px-4 py-2.5 text-sm font-medium shadow-lg ${
-          toast.tone === 'error' ? 'bg-danger text-panel' : 'bg-ok text-accent-fg'
+        className={`toast-in pointer-events-auto rounded-full border border-line px-4 py-2.5 text-sm font-medium shadow-lg backdrop-blur-xl ${
+          toast.tone === 'error' ? 'bg-danger/90 text-white' : 'bg-ok/90 text-accent-fg'
         }`}
         role="status"
         aria-live="polite"

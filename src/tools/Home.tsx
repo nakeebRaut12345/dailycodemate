@@ -27,7 +27,7 @@ export function Home({ onOpen }: { onOpen: (tool: Tool) => void }) {
                   <li key={tool.id}>
                     <a
                       href={toolPath(tool)}
-                      className="flex h-full flex-col rounded-xl border border-line bg-panel px-4 py-3 text-ink outline-none hover:border-accent/45 hover:bg-accent-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                      className="flex h-full flex-col rounded-2xl border border-line bg-panel px-4 py-3 text-ink outline-none transition duration-200 hover:-translate-y-0.5 hover:border-accent/45 hover:bg-accent-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
                       onClick={(event) => {
                         event.preventDefault()
                         onOpen(tool)

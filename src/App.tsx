@@ -231,18 +231,18 @@ function App() {
   const Panel = activeTool ? (panels[activeTool.id] ?? JsonFormatter) : null
 
   return (
-    <div className="flex min-h-svh flex-col bg-paper font-sans text-body antialiased">
+    <div className="flex min-h-svh flex-col gap-3 px-3 py-3 font-sans text-body antialiased sm:gap-4 sm:px-4 sm:py-4">
       <a
         href="#tool-panel"
-        className="sr-only focus:not-sr-only focus:absolute focus:top-3 focus:left-3 focus:z-50 focus:rounded-lg focus:bg-panel focus:px-3 focus:py-2 focus:text-ink"
+        className="sr-only focus:not-sr-only focus:absolute focus:top-3 focus:left-3 focus:z-50 focus:rounded-full focus:bg-panel focus:px-3 focus:py-2 focus:text-ink"
       >
         Skip to content
       </a>
-      <header className="border-b border-line bg-panel px-4 py-3 sm:px-6 sm:py-4">
+      <header className="glass-strong rounded-2xl border border-line px-4 py-3 sm:px-6 sm:py-4">
         <div className="flex flex-col gap-3 md:flex-row md:items-center md:gap-4">
           <div className="flex min-w-0 items-center gap-3">
             <span
-              className="grid size-11 shrink-0 place-items-center rounded-xl bg-accent font-mono text-sm font-bold text-accent-fg shadow-[0_0_0_3px_var(--accent-soft)]"
+              className="grid size-11 shrink-0 place-items-center rounded-2xl bg-accent font-mono text-sm font-bold text-accent-fg shadow-[0_0_0_3px_var(--accent-soft)]"
               aria-hidden="true"
             >
               {'{ }'}
@@ -285,7 +285,7 @@ function App() {
           </div>
         </div>
       </header>
-      <div className="border-b border-accent/40 bg-[linear-gradient(90deg,var(--accent),color-mix(in_srgb,var(--accent)_70%,#1aa392))] px-4 py-3 text-accent-fg sm:px-6 md:hidden">
+      <div className="rounded-2xl border border-accent/30 bg-[linear-gradient(90deg,color-mix(in_srgb,var(--accent)_82%,transparent),color-mix(in_srgb,var(--accent)_58%,#1aa392))] px-4 py-3 text-accent-fg shadow-[inset_0_1px_0_rgb(255_255_255_/_0.28)] backdrop-blur-xl sm:px-6 md:hidden">
         <div className="flex flex-wrap items-center justify-center gap-2 sm:gap-3">
           <span className="text-center text-base font-semibold tracking-tight sm:text-lg">
             EMI, age & GST calculators, text and image tools
@@ -302,9 +302,9 @@ function App() {
         </div>
       </div>
 
-      <div className="grid min-h-0 flex-1 grid-cols-1 md:grid-cols-[280px_1fr]">
+      <div className="grid min-h-0 flex-1 grid-cols-1 gap-3 md:grid-cols-[280px_1fr] md:gap-4">
         <nav
-          className="order-2 grid grid-cols-2 gap-2 border-t border-line bg-panel p-3 md:order-1 md:flex md:flex-col md:border-t-0 md:border-r md:border-b-0 md:p-4"
+          className="order-2 grid grid-cols-2 gap-2 rounded-2xl border border-line bg-panel p-3 md:order-1 md:flex md:flex-col md:p-4"
           aria-label="Developer tools"
         >
           <div
@@ -346,7 +346,7 @@ function App() {
             {searchOpen ? (
               <ul
                 id="utility-suggestions"
-                className="absolute z-20 mt-1 max-h-72 w-full overflow-auto rounded-xl border border-line bg-panel p-1 shadow-lg"
+                className="glass-strong absolute z-20 mt-1 max-h-72 w-full overflow-auto rounded-2xl border border-line p-1"
                 role="listbox"
               >
                 {suggestions.length === 0 ? (
@@ -375,10 +375,10 @@ function App() {
           </div>
           <a
             href="/tools"
-            className={`col-span-2 flex min-h-11 items-center rounded-lg border px-3 py-2 text-sm font-semibold no-underline outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent md:mb-1 md:min-h-10 ${
+            className={`col-span-2 flex min-h-11 items-center rounded-full border px-3 py-2 text-sm font-semibold no-underline outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent md:mb-1 md:min-h-10 ${
               page.kind === 'home'
                 ? 'border-accent bg-accent-soft text-ink'
-                : 'border-line bg-paper text-ink hover:border-accent/45 hover:bg-accent-soft'
+                : 'glass-chip border-line text-ink hover:border-accent/45 hover:bg-accent-soft'
             }`}
             aria-current={page.kind === 'home' ? 'page' : undefined}
             onClick={(event) => {
@@ -397,7 +397,7 @@ function App() {
                   <a
                     key={tool.id}
                     href={toolPath(tool)}
-                    className="min-h-9 truncate rounded-lg border border-line bg-paper px-2.5 py-2 text-left text-sm text-ink no-underline outline-none hover:border-accent/45 hover:bg-accent-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                    className="glass-chip min-h-9 truncate rounded-full border border-line px-2.5 py-2 text-left text-sm text-ink no-underline outline-none hover:border-accent/45 hover:bg-accent-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
                     onClick={(event) => {
                       if (!shouldHandleClick(event)) return
                       event.preventDefault()
@@ -415,7 +415,7 @@ function App() {
             return (
               <section
                 key={group}
-                className="col-span-2 overflow-hidden rounded-xl border border-line bg-panel md:mb-2 md:w-full"
+                className="col-span-2 overflow-hidden rounded-2xl border border-line bg-panel md:mb-2 md:w-full"
                 aria-label={group}
               >
                 <button
@@ -426,7 +426,7 @@ function App() {
                 >
                   <span className="text-sm font-bold tracking-tight text-ink">{group}</span>
                   <span
-                    className="grid size-6 place-items-center rounded-full bg-panel text-xs font-bold text-accent"
+                    className="glass-chip grid size-6 place-items-center rounded-full text-xs font-bold text-accent"
                     aria-hidden="true"
                   >
                     {expanded ? '▾' : '▸'}
@@ -452,7 +452,7 @@ function App() {
           ) : null}
         </nav>
 
-        <main className="relative order-1 min-w-0 px-4 py-4 sm:px-6 sm:py-5 md:order-2 md:px-8 md:pt-7 md:pb-10" id="tool-panel">
+        <main className="relative order-1 min-w-0 rounded-2xl border border-line bg-panel px-4 py-4 sm:px-6 sm:py-5 md:order-2 md:px-8 md:pt-7 md:pb-10" id="tool-panel">
           <nav className="mb-3 text-sm text-muted" aria-label="Breadcrumb">
             <a
               href="/"
@@ -479,7 +479,7 @@ function App() {
           {page.kind === 'home' ? <Home onOpen={(tool) => openTool(tool.id)} /> : Panel ? <Panel /> : null}
         </main>
       </div>
-      <footer className="border-t border-line bg-panel px-4 py-5 sm:px-6">
+      <footer className="rounded-2xl border border-line bg-panel px-4 py-5 sm:px-6">
         <p className="text-sm text-muted">
           {tools.length} free tools that run in your browser: JSON formatter, word counter, find and replace, unit
           converter, PDF merger, Word to PDF, PDF to Word, image to PDF, PDF to image, and more. No upload and no account
@@ -529,8 +529,8 @@ function ToolNavLink({
   return (
     <a
       href={toolPath(tool)}
-      className={`flex min-h-11 min-w-0 flex-col items-start gap-0.5 rounded-lg border-l-4 px-3 py-2 text-left text-ink no-underline outline-none hover:bg-accent-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent md:w-full ${
-        selected ? 'border-accent bg-accent-soft' : 'border-transparent bg-paper'
+      className={`flex min-h-11 min-w-0 flex-col items-start gap-0.5 rounded-xl border-l-4 px-3 py-2 text-left text-ink no-underline outline-none hover:bg-accent-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent md:w-full ${
+        selected ? 'border-accent bg-accent-soft' : 'glass-chip border-transparent'
       }`}
       aria-current={selected ? 'page' : undefined}
       onClick={(event) => {
@@ -563,17 +563,15 @@ function ThemeToggle({
       role="switch"
       aria-checked={dark}
       aria-label="Dark mode"
-      className="inline-flex h-11 cursor-pointer items-center gap-2 rounded-lg px-1 text-sm font-semibold text-ink outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent sm:h-9"
+      className="inline-flex h-11 cursor-pointer items-center gap-2 rounded-full px-1 text-sm font-semibold text-ink outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent sm:h-9"
       onClick={onToggle}
     >
       <span className={compact ? 'sr-only' : undefined}>Dark mode</span>
       <span
-        className={`relative h-6 w-11 shrink-0 rounded-full transition-colors ${dark ? 'bg-accent' : 'bg-line'}`}
+        className={`theme-switch relative h-6 w-11 shrink-0 rounded-full transition-colors ${dark ? 'is-on' : ''}`}
         aria-hidden="true"
       >
-        <span
-          className={`absolute top-0.5 left-0.5 size-5 rounded-full bg-panel shadow-sm transition-transform ${dark ? 'translate-x-5' : ''}`}
-        />
+        <span className="theme-switch-knob absolute left-0.5 size-5 rounded-full" />
       </span>
     </button>
   )

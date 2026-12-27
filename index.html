@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="light">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -9,7 +9,7 @@
     <meta name="robots" content="index, follow, max-image-preview:large" />
     <meta name="author" content="DailyUseMate" />
     <meta name="application-name" content="Daily Coding Mate" />
-    <meta name="theme-color" content="#0f6e64" />
+    <meta name="theme-color" content="#dce8e4" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="Daily Coding Mate" />
@@ -38,8 +38,10 @@
     <script>
       try {
         var saved = localStorage.getItem('codetools-theme')
-        var dark = saved === 'dark' || (saved !== 'light' && window.matchMedia('(prefers-color-scheme: dark)').matches)
-        document.documentElement.dataset.theme = dark ? 'dark' : 'light'
+        var theme = saved === 'dark' ? 'dark' : 'light'
+        document.documentElement.dataset.theme = theme
+        var themeColor = document.querySelector('meta[name="theme-color"]')
+        if (themeColor) themeColor.setAttribute('content', theme === 'dark' ? '#0b1211' : '#dce8e4')
       } catch (error) {}
     </script>
   </head>
