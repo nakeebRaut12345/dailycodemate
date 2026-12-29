@@ -129,6 +129,7 @@ export function drawRotatedImage(
   canvas: HTMLCanvasElement,
   flipH = false,
   flipV = false,
+  brightness = 100,
 ) {
   const size = rotatedSize(sourceWidth, sourceHeight, degrees)
   canvas.width = size.w
@@ -139,7 +140,9 @@ export function drawRotatedImage(
   context.translate(size.w / 2, size.h / 2)
   context.scale(flipH ? -1 : 1, flipV ? -1 : 1)
   context.rotate((degrees * Math.PI) / 180)
+  context.filter = brightness === 100 ? 'none' : `brightness(${brightness}%)`
   context.drawImage(source, -sourceWidth / 2, -sourceHeight / 2, sourceWidth, sourceHeight)
+  context.filter = 'none'
   return size
 }
 

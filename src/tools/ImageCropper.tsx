@@ -109,6 +109,7 @@ export function ImageCropper() {
   const [sizeTouched, setSizeTouched] = useState(false)
   const [format, setFormat] = useState<FormatId>('image/jpeg')
   const [quality, setQuality] = useState(0.82)
+  const [brightness, setBrightness] = useState(100)
   const [outputBytes, setOutputBytes] = useState(0)
   const [originalBytes, setOriginalBytes] = useState(0)
   const [dragging, setDragging] = useState(false)
@@ -140,10 +141,19 @@ export function ImageCropper() {
     const image = imageRef.current
     const view = viewRef.current
     if (!imageReady || !image || !view || !image.complete || image.naturalWidth === 0) return
-    const size = drawRotatedImage(image, image.naturalWidth, image.naturalHeight, rotation, view, flipH, flipV)
+    const size = drawRotatedImage(
+      image,
+      image.naturalWidth,
+      image.naturalHeight,
+      rotation,
+      view,
+      flipH,
+      flipV,
+      brightness,
+    )
     setNatural({ w: size.w, h: size.h })
     sourceRef.current = readSource(view)
-  }, [imageReady, rotation, flipH, flipV, src])
+  }, [imageReady, rotation, flipH, flipV, src, brightness])
 
   useEffect(() => {
     const view = viewRef.current
@@ -221,6 +231,7 @@ export function ImageCropper() {
     rotation,
     flipH,
     flipV,
+    brightness,
     natural,
     imageReady,
   ])
@@ -244,6 +255,7 @@ export function ImageCropper() {
     setFlipH(false)
     setFlipV(false)
     setSizeTouched(false)
+    setBrightness(100)
     setOutputBytes(0)
     setOriginalBytes(file.size)
   }
@@ -278,6 +290,7 @@ export function ImageCropper() {
     setSizeTouched(false)
     setFormat('image/jpeg')
     setQuality(0.82)
+    setBrightness(100)
     setError('')
   }
 
@@ -438,6 +451,7 @@ export function ImageCropper() {
     setSizeTouched(false)
     setFormat('image/jpeg')
     setQuality(0.82)
+    setBrightness(100)
     setOutputBytes(0)
     setOriginalBytes(0)
     setDragging(false)
@@ -512,7 +526,7 @@ export function ImageCropper() {
       <p className="mb-4 text-sm text-muted">
         {mode === 'perspective'
           ? 'Drag the four corners to match a tilted photo or document. The preview is straightened in this browser.'
-          : 'Crop, rotate, resize, and compress the image in this browser. Nothing is sent to a server.'}
+          : 'Crop, rotate, resize, brighten, and compress the image in this browser. Nothing is sent to a server.'}
       </p>
 
       {error ? (
@@ -611,6 +625,18 @@ export function ImageCropper() {
                   </option>
                 ))}
               </select>
+            </label>
+            <label className={fieldClass}>
+              Brightness {brightness}%
+              <input
+                className="h-11 w-full accent-accent sm:h-9"
+                type="range"
+                min={0}
+                max={200}
+                step={1}
+                value={brightness}
+                onChange={(event) => setBrightness(Number(event.target.value))}
+              />
             </label>
             <label className={fieldClass}>
               Quality {Math.round(quality * 100)}%
