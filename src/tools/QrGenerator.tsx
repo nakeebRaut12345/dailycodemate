@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import QRCode from 'qrcode'
+import { downloadBlob } from '../lib/download'
 import { bannerErrorClass, buttonClass, fieldClass, inputClass, primaryButtonClass, toolbarClass } from '../ui'
 
 const levels = [
@@ -63,14 +64,7 @@ export function QrGenerator() {
         setError('Could not create the image file.')
         return
       }
-      const url = URL.createObjectURL(blob)
-      const link = document.createElement('a')
-      link.href = url
-      link.download = 'qrcode.png'
-      document.body.appendChild(link)
-      link.click()
-      link.remove()
-      window.setTimeout(() => URL.revokeObjectURL(url), 1000)
+      void downloadBlob(blob, 'qrcode.png')
     }, 'image/png')
   }
 

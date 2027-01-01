@@ -7,13 +7,6 @@ export function Home({ onOpen }: { onOpen: (tool: Tool) => void }) {
         Every utility runs in this browser tab. JSON, text, units, PDF, Word, JSON web tokens, SQL, regex, UUIDs, QR
         codes, passwords, image crop, photos, and timers stay on your device.
       </p>
-      <p className="mt-3 max-w-3xl text-pretty text-sm text-muted">
-        Search terms people use for these tools include json formatter, json beautifier, json validator, json diff, json
-        to excel, text formatter, word counter, find and replace, text diff, regex tester, sql formatter, jwt decoder,
-        uuid generator, password strength checker, qr code generator, pdf merger, word to pdf, pdf to word, image to pdf,
-        pdf to image, unit converter, image crop, crop image, rotate image, compress image, online stopwatch, and
-        focus timer.
-      </p>
       <div className="mt-8 grid gap-6">
         {toolGroups.map((group) => (
           <section key={group} aria-labelledby={`home-${group}`}>

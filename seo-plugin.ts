@@ -90,8 +90,7 @@ function applyPage(html: string, page: Page): string {
 }
 
 function sitemapXml(): string {
-  const landing = defaultPage()
-  const urls = [landing, homePage, ...tools.filter((tool) => tool.id !== 'pomodoro').map((tool) => pageForTool(tool))]
+  const urls = [homePage, ...tools.map((tool) => pageForTool(tool))]
   const body = urls
     .map((page) => {
       const priority = page.path === '/' ? '1.0' : page.kind === 'home' ? '0.9' : '0.8'

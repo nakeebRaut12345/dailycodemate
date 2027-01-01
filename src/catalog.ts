@@ -589,7 +589,7 @@ export const SITE_KEYWORDS = SITE_KEYWORD_LIST.join(', ')
 export type Page =
   | {
       kind: 'home'
-      path: '/tools'
+      path: '/'
       title: string
       description: string
       heading: string
@@ -607,7 +607,7 @@ export type Page =
 
 export const homePage: Page = {
   kind: 'home',
-  path: '/tools',
+  path: '/',
   title: SITE_TITLE,
   description: SITE_DESCRIPTION,
   heading: 'Free online development tools',
@@ -629,14 +629,11 @@ export function toolBySlug(slug: string): Tool | undefined {
 }
 
 export function toolPath(tool: Tool): string {
-  if (tool.id === 'pomodoro') return '/'
   return `/${tool.slug}`
 }
 
 export function defaultPage(): Page {
-  const tool = toolById('pomodoro')
-  if (!tool) throw new Error('Focus timer tool is required')
-  return pageForTool(tool)
+  return homePage
 }
 
 export function absoluteUrl(path: string): string {
@@ -680,8 +677,11 @@ export function pageFromLocation(pathname: string, hash: string): Page {
   if (hashed) return pageForTool(hashed)
 
   const path = normalizePath(pathname)
-  if (path === '/tools') return homePage
-  if (path === '/' || path === '/focus-timer' || path === '/pomodoro-timer') return defaultPage()
+  if (path === '/' || path === '/tools') return homePage
+  if (path === '/pomodoro-timer') {
+    const timer = toolById('pomodoro')
+    if (timer) return pageForTool(timer)
+  }
 
   const slug = path.slice(1)
   const bySlug = toolBySlug(slug)
@@ -690,7 +690,7 @@ export function pageFromLocation(pathname: string, hash: string): Page {
   const byId = toolById(slug)
   if (byId) return pageForTool(byId)
 
-  return defaultPage()
+  return homePage
 }
 
 export function escapeHtml(value: string): string {

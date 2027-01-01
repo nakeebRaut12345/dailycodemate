@@ -18,8 +18,8 @@ export function WordToPdf() {
     try {
       const blob = await wordToPdf(nextFile)
       const name = `${fileBaseName(nextFile.name, 'document')}.pdf`
-      downloadBlob(blob, name)
-      setSummary(`Saved ${name}.`)
+      const saved = await downloadBlob(blob, name)
+      if (saved) setSummary(`Saved ${name}.`)
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : 'Could not convert that Word file.')
     } finally {

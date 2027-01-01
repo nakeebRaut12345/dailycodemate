@@ -28,12 +28,14 @@ export function PdfToImage() {
     try {
       const images = await pdfToImages(nextFile, format)
       const download = await imagesToDownload(images, `${fileBaseName(nextFile.name, 'pdf')}-images.zip`)
-      downloadBlob(download.blob, download.name)
-      setSummary(
-        images.length === 1
-          ? `Saved ${download.name}.`
-          : `Saved ${images.length} pages as ${download.name}.`,
-      )
+      const saved = await downloadBlob(download.blob, download.name)
+      if (saved) {
+        setSummary(
+          images.length === 1
+            ? `Saved ${download.name}.`
+            : `Saved ${images.length} pages as ${download.name}.`,
+        )
+      }
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : 'Could not convert that PDF.')
     } finally {

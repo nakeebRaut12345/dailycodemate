@@ -13,6 +13,7 @@ import {
   type CropHandle,
   type CropRect,
 } from '../lib/imageCrop'
+import { downloadBlob } from '../lib/download'
 import {
   defaultPerspective,
   flipQuad,
@@ -415,14 +416,7 @@ export function ImageCropper() {
           setError('Could not create the image file.')
           return
         }
-        const url = URL.createObjectURL(blob)
-        const link = document.createElement('a')
-        link.href = url
-        link.download = downloadName(fileName, formatMeta[2])
-        document.body.appendChild(link)
-        link.click()
-        link.remove()
-        window.setTimeout(() => URL.revokeObjectURL(url), 1000)
+        void downloadBlob(blob, downloadName(fileName, formatMeta[2]))
       },
       format,
       canCompress ? quality : undefined,

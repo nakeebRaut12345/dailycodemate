@@ -39,8 +39,8 @@ export function ImageToPdf() {
     setError('')
     try {
       const blob = await imagesToPdf(files, pageMode)
-      downloadBlob(blob, 'images.pdf')
-      setSummary(`Created images.pdf from ${files.length} ${files.length === 1 ? 'image' : 'images'}.`)
+      const saved = await downloadBlob(blob, 'images.pdf')
+      if (saved) setSummary(`Created images.pdf from ${files.length} ${files.length === 1 ? 'image' : 'images'}.`)
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : 'Could not convert those images.')
     } finally {

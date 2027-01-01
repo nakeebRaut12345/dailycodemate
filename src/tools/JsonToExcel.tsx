@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { copyText } from '../lib/copyText'
+import { downloadBlob } from '../lib/download'
 import { excelFileToJson } from '../lib/excelToJson'
 import { jsonToTable, tableToXlsx, type ExcelTable } from '../lib/jsonToExcel'
 import { actionsClass, bannerErrorClass, bannerOkClass, buttonClass, inputClass, primaryButtonClass } from '../ui'
@@ -84,15 +85,8 @@ function JsonToExcelView() {
   function download() {
     if (!table) return
     const blob = tableToXlsx(table)
-    const url = URL.createObjectURL(blob)
-    const link = document.createElement('a')
-    link.href = url
-    link.download = excelFileName(fileName)
-    document.body.appendChild(link)
-    link.click()
-    link.remove()
-    window.setTimeout(() => URL.revokeObjectURL(url), 1000)
     setNaming(false)
+    void downloadBlob(blob, excelFileName(fileName))
   }
 
   function clear() {
@@ -285,15 +279,8 @@ function ExcelToJsonView() {
   function downloadJson() {
     if (!json) return
     const blob = new Blob([json], { type: 'application/json' })
-    const url = URL.createObjectURL(blob)
-    const link = document.createElement('a')
     const base = fileName.replace(/\.(xlsx|xlsm)$/i, '') || 'excel'
-    link.href = url
-    link.download = `${base}.json`
-    document.body.appendChild(link)
-    link.click()
-    link.remove()
-    window.setTimeout(() => URL.revokeObjectURL(url), 1000)
+    void downloadBlob(blob, `${base}.json`)
   }
 
   function clear() {

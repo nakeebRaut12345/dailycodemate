@@ -29,8 +29,8 @@ export function PdfMerger() {
     setError('')
     try {
       const blob = await mergePdfs(files)
-      downloadBlob(blob, 'merged.pdf')
-      setSummary(`Merged ${files.length} files into merged.pdf.`)
+      const saved = await downloadBlob(blob, 'merged.pdf')
+      if (saved) setSummary(`Merged ${files.length} files into merged.pdf.`)
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : 'Could not merge those PDFs.')
     } finally {

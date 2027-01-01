@@ -2,7 +2,6 @@ import DarkModeIcon from '@mui/icons-material/DarkMode'
 import LightModeIcon from '@mui/icons-material/LightMode'
 import { useEffect, useMemo, useRef, useState, type MouseEvent } from 'react'
 import {
-  defaultPage,
   homePage,
   isToolId,
   pageForTool,
@@ -17,6 +16,7 @@ import {
   type ToolId,
 } from './catalog'
 import { MoreServicesMenu } from './components/MoreServicesMenu'
+import { TipDownloadHost } from './components/TipDownloadHost'
 import { applyTheme, readTheme, type Theme } from './lib/theme'
 import { applySeo } from './seo'
 import { Toaster } from './Toaster'
@@ -218,7 +218,7 @@ function App() {
   }
 
   function openHome() {
-    goTo(defaultPage())
+    goTo(homePage)
   }
 
   function openTools() {
@@ -349,7 +349,7 @@ function App() {
             ) : null}
           </div>
           <a
-            href="/tools"
+            href="/"
             className={`col-span-2 flex min-h-11 items-center rounded-full border px-3 py-2 text-sm font-semibold no-underline outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent md:mb-1 md:min-h-10 ${
               page.kind === 'home'
                 ? 'border-accent bg-accent-soft text-ink'
@@ -495,6 +495,7 @@ function App() {
         </p>
       </footer>
       <Toaster />
+      <TipDownloadHost />
     </div>
   )
 }
@@ -541,12 +542,16 @@ function ThemeToggle({ theme, onToggle }: { theme: Theme; onToggle: () => void }
       onClick={onToggle}
     >
       <span
-        className={`theme-switch relative h-8 w-20 shrink-0 rounded-full transition-colors ${dark ? 'is-on' : ''}`}
+        className={`theme-switch relative h-8 w-14 shrink-0 rounded-full transition-colors ${dark ? 'is-on' : ''}`}
         aria-hidden="true"
       >
-        <LightModeIcon className="theme-switch-icon theme-switch-sun" />
-        <DarkModeIcon className="theme-switch-icon theme-switch-moon" />
-        <span className="theme-switch-knob absolute left-1 size-6 rounded-full" />
+        <span className="theme-switch-knob absolute left-0.5 grid size-7 place-items-center rounded-full">
+          {dark ? (
+            <DarkModeIcon className="theme-switch-icon" />
+          ) : (
+            <LightModeIcon className="theme-switch-icon" />
+          )}
+        </span>
       </span>
     </button>
   )
