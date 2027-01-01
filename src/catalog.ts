@@ -6,7 +6,7 @@ export const SITE_DESCRIPTION =
   'Free online tools for JSON formatter, word counter, find and replace, unit converter, PDF merger, Word to PDF, PDF to Word, image to PDF, PDF to image, focus timer, JSON web token, SQL formatter, regex tester, UUID generator, QR code, image crop, text diff, and more. Runs in your browser with no upload.'
 export const OG_IMAGE_PATH = '/og-image.png'
 
-export const toolGroups = ['JSON', 'Text', 'Code', 'Generate', 'PDF', 'Other'] as const
+export const toolGroups = ['Daily use', 'JSON', 'Text', 'Code', 'Generate', 'PDF'] as const
 
 const appKeywords = [
   'daily coding mate',
@@ -491,7 +491,7 @@ export const tools = [
       'online image crop',
       'free image cropper',
     ],
-    group: 'Other',
+    group: 'Daily use',
   },
   {
     id: 'units',
@@ -514,7 +514,7 @@ export const tools = [
       'online unit converter',
       'measurement converter',
     ],
-    group: 'Other',
+    group: 'Daily use',
   },
   {
     id: 'timer',
@@ -535,7 +535,7 @@ export const tools = [
       'lap stopwatch',
       'free stopwatch',
     ],
-    group: 'Other',
+    group: 'Daily use',
   },
   {
     id: 'pomodoro',
@@ -558,7 +558,7 @@ export const tools = [
       'online pomodoro',
       'pomodoro clock',
     ],
-    group: 'Other',
+    group: 'Daily use',
   },
 ] as const
 
