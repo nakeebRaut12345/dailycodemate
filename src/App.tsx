@@ -1,3 +1,5 @@
+import DarkModeIcon from '@mui/icons-material/DarkMode'
+import LightModeIcon from '@mui/icons-material/LightMode'
 import { useEffect, useMemo, useRef, useState, type MouseEvent } from 'react'
 import {
   defaultPage,
@@ -240,8 +242,8 @@ function App() {
         Skip to content
       </a>
       <header className="glass-strong relative z-20 rounded-2xl border border-line px-4 py-3 sm:px-6 sm:py-4">
-        <div className="flex flex-wrap items-center gap-3 md:gap-4">
-          <div className="flex min-w-0 flex-1 items-center gap-3">
+        <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-3 md:grid-cols-[minmax(0,1fr)_auto_auto] md:gap-4">
+          <div className="flex min-w-0 items-center gap-3">
             <span
               className="grid size-11 shrink-0 place-items-center rounded-2xl bg-accent font-mono text-sm font-bold text-accent-fg shadow-[0_0_0_3px_var(--accent-soft)]"
               aria-hidden="true"
@@ -266,9 +268,11 @@ function App() {
               <p className="mt-1 text-[13px] text-pretty text-muted">Developer utilities that stay in the browser</p>
             </div>
           </div>
-          <div className="ml-auto flex items-center gap-2 sm:gap-3">
-            <MoreServicesMenu />
+          <div className="md:order-3">
             <ThemeToggle theme={theme} onToggle={toggleTheme} />
+          </div>
+          <div className="col-span-2 md:order-2 md:col-span-1">
+            <MoreServicesMenu />
           </div>
         </div>
       </header>
@@ -525,15 +529,7 @@ function ToolNavLink({
   )
 }
 
-function ThemeToggle({
-  theme,
-  onToggle,
-  compact = false,
-}: {
-  theme: Theme
-  onToggle: () => void
-  compact?: boolean
-}) {
+function ThemeToggle({ theme, onToggle }: { theme: Theme; onToggle: () => void }) {
   const dark = theme === 'dark'
   return (
     <button
@@ -541,15 +537,16 @@ function ThemeToggle({
       role="switch"
       aria-checked={dark}
       aria-label="Dark mode"
-      className="inline-flex h-11 cursor-pointer items-center gap-2 rounded-full px-1 text-sm font-semibold text-ink outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent sm:h-9"
+      className="inline-flex h-11 cursor-pointer items-center rounded-full px-1 text-ink outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
       onClick={onToggle}
     >
-      <span className={compact ? 'sr-only' : 'hidden sm:inline'}>Dark mode</span>
       <span
-        className={`theme-switch relative h-6 w-11 shrink-0 rounded-full transition-colors ${dark ? 'is-on' : ''}`}
+        className={`theme-switch relative h-8 w-20 shrink-0 rounded-full transition-colors ${dark ? 'is-on' : ''}`}
         aria-hidden="true"
       >
-        <span className="theme-switch-knob absolute left-0.5 size-5 rounded-full" />
+        <LightModeIcon className="theme-switch-icon theme-switch-sun" />
+        <DarkModeIcon className="theme-switch-icon theme-switch-moon" />
+        <span className="theme-switch-knob absolute left-1 size-6 rounded-full" />
       </span>
     </button>
   )

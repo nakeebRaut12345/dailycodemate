@@ -49,7 +49,7 @@ export function MoreServicesMenu() {
       <button
         ref={buttonRef}
         type="button"
-        className="promo-link inline-flex h-9 shrink-0 cursor-pointer items-center gap-1.5 rounded-full border border-transparent bg-promo px-3.5 text-sm font-extrabold text-promo-ink shadow-[0_0_0_3px_rgb(244_193_77_/_0.32)] outline-none hover:brightness-105 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-promo"
+        className="promo-link inline-flex h-8 shrink-0 cursor-pointer items-center gap-1.5 rounded-full border border-transparent bg-promo px-3.5 text-sm font-extrabold text-promo-ink shadow-[0_0_0_3px_rgb(244_193_77_/_0.32)] outline-none hover:brightness-105 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-promo"
         aria-expanded={open}
         aria-haspopup="menu"
         aria-controls="more-services-menu"
