@@ -52,7 +52,10 @@ export function TipDownloadModal({
         className="max-h-[calc(100vh-2rem)] w-full max-w-[420px] overflow-y-auto rounded-[28px] border border-[#e5e7eb] bg-white px-6 py-5 text-[#1f2430] shadow-[0_16px_40px_rgb(31_36_48_/_0.16)]"
         onClick={(event) => event.stopPropagation()}
       >
-        <p className="m-0 inline-flex rounded-full bg-[#f3e0b8] px-2.5 py-1 text-[11px] font-semibold tracking-[0.16em] text-[#7a4e12] uppercase">
+        <p
+          id={titleId}
+          className="m-0 inline-flex rounded-full bg-[#f3e0b8] px-2.5 py-1 text-[11px] font-semibold tracking-[0.16em] text-[#7a4e12] uppercase"
+        >
           Optional tip
         </p>
         <div className="mt-3 rounded-2xl border-2 border-[#8fbf62] bg-[#eef8e4] px-3.5 py-3 text-center shadow-[0_8px_18px_rgb(47_107_31_/_0.12)]">
@@ -66,15 +69,9 @@ export function TipDownloadModal({
             Half of every tip goes to charity.
           </p>
         </div>
-        <h2
-          id={titleId}
-          className="mt-3 mb-3 rounded-xl bg-gradient-to-r from-[#8a4b08] via-[#c47a12] to-[#8a4b08] px-4 py-3 text-center text-[20px] leading-none font-bold tracking-[0.04em] text-white shadow-[0_10px_24px_rgb(138_75_8_/_0.28)]"
-        >
-          Best Wishes !!!
-        </h2>
 
         {showQr ? (
-          <div className="mb-3 flex flex-col items-center gap-2">
+          <div className="mt-3 mb-3 flex flex-col items-center gap-2">
             <img
               src={paymentTip.qrSrc}
               alt="Payment QR code"
@@ -87,7 +84,7 @@ export function TipDownloadModal({
             {paymentTip.upiId ? <p className="m-0 text-sm text-[#4b5563]">{paymentTip.upiId}</p> : null}
           </div>
         ) : (
-          <p className="mt-0 mb-4 rounded-2xl bg-white/50 px-3 py-3 text-sm text-[#4b5563]">
+          <p className="mt-3 mb-4 rounded-2xl bg-white/50 px-3 py-3 text-sm text-[#4b5563]">
             The payment QR is not added yet. You can still download the file.
           </p>
         )}
