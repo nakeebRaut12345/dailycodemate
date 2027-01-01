@@ -1,7 +1,7 @@
 export const SITE_URL = 'https://code.dailyusemate.com'
 export const SITE_NAME = 'Daily Coding Mate'
 export const SITE_TAGLINE = 'Developer utilities that stay in the browser'
-export const SITE_TITLE = 'Free Online Developer Tools | Daily Coding Mate'
+export const SITE_TITLE = 'Free Online Development Tools | Daily Coding Mate'
 export const SITE_DESCRIPTION =
   'Free online tools for JSON formatter, word counter, find and replace, unit converter, PDF merger, Word to PDF, PDF to Word, image to PDF, PDF to image, focus timer, JSON web token, SQL formatter, regex tester, UUID generator, QR code, image crop, text diff, and more. Runs in your browser with no upload.'
 export const OG_IMAGE_PATH = '/og-image.png'
@@ -610,7 +610,7 @@ export const homePage: Page = {
   path: '/tools',
   title: SITE_TITLE,
   description: SITE_DESCRIPTION,
-  heading: 'Free online developer tools',
+  heading: 'Free online development tools',
   keywords: SITE_KEYWORDS,
 }
 
