@@ -57,7 +57,7 @@ export function TipDownloadModal({
         </p>
         <div className="mt-3 rounded-2xl border-2 border-[#8fbf62] bg-[#eef8e4] px-3.5 py-3 text-center shadow-[0_8px_18px_rgb(47_107_31_/_0.12)]">
           <p className="m-0 text-[15px] font-bold leading-snug text-[#245c18]">
-            We don't save any of your personal data
+            We don't save any of your personal data.
           </p>
           <p className="mt-1 mb-0 text-sm leading-relaxed text-[#3d5c32]">
             Download is free, and you can support us yourself with any amount you choose.
