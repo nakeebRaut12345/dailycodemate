@@ -14,6 +14,7 @@ import {
   type Tool,
   type ToolId,
 } from './catalog'
+import { MoreServicesMenu } from './components/MoreServicesMenu'
 import { applyTheme, readTheme, type Theme } from './lib/theme'
 import { applySeo } from './seo'
 import { Toaster } from './Toaster'
@@ -238,9 +239,9 @@ function App() {
       >
         Skip to content
       </a>
-      <header className="glass-strong rounded-2xl border border-line px-4 py-3 sm:px-6 sm:py-4">
-        <div className="flex flex-col gap-3 md:flex-row md:items-center md:gap-4">
-          <div className="flex min-w-0 items-center gap-3">
+      <header className="glass-strong relative z-20 rounded-2xl border border-line px-4 py-3 sm:px-6 sm:py-4">
+        <div className="flex flex-wrap items-center gap-3 md:gap-4">
+          <div className="flex min-w-0 flex-1 items-center gap-3">
             <span
               className="grid size-11 shrink-0 place-items-center rounded-2xl bg-accent font-mono text-sm font-bold text-accent-fg shadow-[0_0_0_3px_var(--accent-soft)]"
               aria-hidden="true"
@@ -264,43 +265,13 @@ function App() {
               </p>
               <p className="mt-1 text-[13px] text-pretty text-muted">Developer utilities that stay in the browser</p>
             </div>
-            <div className="ml-auto md:hidden">
-              <ThemeToggle theme={theme} onToggle={toggleTheme} compact />
-            </div>
           </div>
-          <div className="ml-auto hidden items-center gap-3 md:flex">
-            <span className="max-w-sm text-right text-base font-semibold tracking-tight text-ink">
-              EMI, age & GST calculators, text and image tools
-            </span>
-            <a
-              className="promo-link inline-flex shrink-0 items-center gap-2 rounded-full bg-promo px-5 py-2.5 text-base font-extrabold text-promo-ink shadow-[0_0_0_4px_rgb(244_193_77_/_0.38)] outline-none hover:brightness-105 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-promo"
-              href="https://dailyusemate.com"
-              target="_blank"
-              rel="noreferrer"
-            >
-              dailyusemate.com
-              <span aria-hidden="true">→</span>
-            </a>
+          <div className="ml-auto flex items-center gap-2 sm:gap-3">
+            <MoreServicesMenu />
             <ThemeToggle theme={theme} onToggle={toggleTheme} />
           </div>
         </div>
       </header>
-      <div className="rounded-2xl border border-accent/30 bg-[linear-gradient(90deg,color-mix(in_srgb,var(--accent)_82%,transparent),color-mix(in_srgb,var(--accent)_58%,#1aa392))] px-4 py-3 text-accent-fg shadow-[inset_0_1px_0_rgb(255_255_255_/_0.28)] backdrop-blur-xl sm:px-6 md:hidden">
-        <div className="flex flex-wrap items-center justify-center gap-2 sm:gap-3">
-          <span className="text-center text-base font-semibold tracking-tight sm:text-lg">
-            EMI, age & GST calculators, text and image tools
-          </span>
-          <a
-            className="promo-link inline-flex items-center gap-2 rounded-full bg-promo px-5 py-2.5 text-base font-extrabold text-promo-ink shadow-[0_0_0_4px_rgb(244_193_77_/_0.38)] outline-none hover:brightness-105 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-promo"
-            href="https://dailyusemate.com"
-            target="_blank"
-            rel="noreferrer"
-          >
-            dailyusemate.com
-            <span aria-hidden="true">→</span>
-          </a>
-        </div>
-      </div>
 
       <div className="grid min-h-0 flex-1 grid-cols-1 gap-3 md:grid-cols-[280px_1fr] md:gap-4">
         <nav
@@ -507,9 +478,16 @@ function App() {
         <p className="mt-4 text-sm text-muted">
           Also try{' '}
           <a className="text-ink underline-offset-2 hover:underline" href="https://dailyusemate.com" rel="noreferrer">
-            DailyUseMate
+            Daily Use Mate
           </a>{' '}
-          for calculators and everyday utilities.
+          for calculators and everyday utilities, or{' '}
+          <a
+            className="text-ink underline-offset-2 hover:underline"
+            href="https://profile.dailyusemate.com"
+            rel="noreferrer"
+          >
+            Resume Builder
+          </a>.
         </p>
       </footer>
       <Toaster />
@@ -566,7 +544,7 @@ function ThemeToggle({
       className="inline-flex h-11 cursor-pointer items-center gap-2 rounded-full px-1 text-sm font-semibold text-ink outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent sm:h-9"
       onClick={onToggle}
     >
-      <span className={compact ? 'sr-only' : undefined}>Dark mode</span>
+      <span className={compact ? 'sr-only' : 'hidden sm:inline'}>Dark mode</span>
       <span
         className={`theme-switch relative h-6 w-11 shrink-0 rounded-full transition-colors ${dark ? 'is-on' : ''}`}
         aria-hidden="true"
