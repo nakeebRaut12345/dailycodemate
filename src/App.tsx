@@ -1,5 +1,7 @@
+import ChevronLeftIcon from '@mui/icons-material/ChevronLeft'
 import DarkModeIcon from '@mui/icons-material/DarkMode'
 import LightModeIcon from '@mui/icons-material/LightMode'
+import MenuIcon from '@mui/icons-material/Menu'
 import { useEffect, useMemo, useRef, useState, type MouseEvent } from 'react'
 import {
   homePage,
@@ -72,6 +74,7 @@ const panels = {
 
 const RECENT_KEY = 'codetools-recent'
 const RECENT_LIMIT = 5
+const SIDEBAR_KEY = 'codetools-sidebar'
 
 function readPage(): Page {
   return pageFromLocation(window.location.pathname, window.location.hash)
@@ -104,6 +107,18 @@ function shouldHandleClick(event: MouseEvent<HTMLAnchorElement>): boolean {
   return event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey
 }
 
+function readSidebarOpen(): boolean {
+  try {
+    return localStorage.getItem(SIDEBAR_KEY) !== 'closed'
+  } catch {
+    return true
+  }
+}
+
+function saveSidebarOpen(open: boolean) {
+  localStorage.setItem(SIDEBAR_KEY, open ? 'open' : 'closed')
+}
+
 function App() {
   const [page, setPage] = useState<Page>(readPage)
   const [query, setQuery] = useState('')
@@ -112,6 +127,7 @@ function App() {
     return current.kind === 'tool' ? saveRecent(rememberTool(current.tool.id, readRecent())) : readRecent()
   })
   const [theme, setTheme] = useState<Theme>(readTheme)
+  const [sidebarOpen, setSidebarOpen] = useState(readSidebarOpen)
   const [searchOpen, setSearchOpen] = useState(false)
   const [openGroups, setOpenGroups] = useState<string[]>(() => {
     const first = toolGroups[0]
@@ -231,6 +247,14 @@ function App() {
     )
   }
 
+  function toggleSidebar() {
+    setSidebarOpen((open) => {
+      const next = !open
+      saveSidebarOpen(next)
+      return next
+    })
+  }
+
   const Panel = activeTool ? (panels[activeTool.id] ?? JsonFormatter) : null
 
   return (
@@ -277,14 +301,21 @@ function App() {
         </div>
       </header>
 
-      <div className="grid min-h-0 flex-1 grid-cols-1 gap-3 md:grid-cols-[280px_1fr] md:gap-4">
+      <div
+        className={`grid min-h-0 flex-1 grid-cols-1 gap-3 md:gap-4 ${
+          sidebarOpen ? 'md:grid-cols-[280px_1fr]' : ''
+        }`}
+      >
+        {sidebarOpen ? (
         <nav
+          id="tool-sidebar"
           className="order-2 grid grid-cols-2 gap-2 rounded-2xl border border-line bg-panel p-3 md:order-1 md:flex md:flex-col md:p-4"
           aria-label="Developer tools"
         >
+          <div className="col-span-2 flex items-start gap-2 md:mb-1">
           <div
             ref={searchRef}
-            className="relative col-span-2 md:mb-1 md:w-full"
+            className="relative min-w-0 flex-1"
             onFocus={() => setSearchOpen(true)}
             onBlur={(event) => {
               if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setSearchOpen(false)
@@ -347,6 +378,17 @@ function App() {
                 )}
               </ul>
             ) : null}
+          </div>
+          <button
+            type="button"
+            className="glass-chip grid size-11 shrink-0 cursor-pointer place-items-center rounded-xl border border-line text-ink outline-none hover:border-accent/45 hover:bg-accent-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent sm:size-9"
+            aria-label="Hide sidebar"
+            aria-expanded="true"
+            aria-controls="tool-sidebar"
+            onClick={toggleSidebar}
+          >
+            <ChevronLeftIcon />
+          </button>
           </div>
           <a
             href="/"
@@ -426,9 +468,24 @@ function App() {
             <p className="col-span-2 px-1 py-2 text-sm text-muted md:col-span-1">No utilities match that search.</p>
           ) : null}
         </nav>
+        ) : null}
 
         <main className="relative order-1 min-w-0 rounded-2xl border border-line bg-panel px-4 py-4 sm:px-6 sm:py-5 md:order-2 md:px-8 md:pt-7 md:pb-10" id="tool-panel">
-          <nav className="mb-3 text-sm text-muted" aria-label="Breadcrumb">
+          <div className="mb-3 flex items-center gap-2">
+            {sidebarOpen ? null : (
+              <button
+                type="button"
+                className="glass-chip inline-flex h-9 shrink-0 cursor-pointer items-center gap-1.5 rounded-full border border-line px-2.5 text-sm font-semibold text-ink outline-none hover:border-accent/45 hover:bg-accent-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                aria-label="Show sidebar"
+                aria-expanded="false"
+                aria-controls="tool-sidebar"
+                onClick={toggleSidebar}
+              >
+                <MenuIcon />
+                Tools
+              </button>
+            )}
+          <nav className="text-sm text-muted" aria-label="Breadcrumb">
             <a
               href="/"
               className="text-muted no-underline outline-none hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
@@ -447,6 +504,7 @@ function App() {
               </>
             ) : null}
           </nav>
+          </div>
           <div className="mb-5">
             <h1 className="text-2xl font-semibold tracking-tight text-ink sm:text-[32px]">{page.heading}</h1>
             <p className="mt-1 text-muted">{page.kind === 'tool' ? page.tool.description : page.description}</p>
